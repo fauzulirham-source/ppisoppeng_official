@@ -3,11 +3,8 @@ import {
   X,
   Calendar,
   MapPin,
-  Clock,
-  PlusCircle,
   Tag,
   FileText,
-  Sparkles,
   Database,
   CheckCircle2,
   Image as ImageIcon,
@@ -16,24 +13,9 @@ import {
   Trash2,
   Camera,
   Layers,
+  Pencil,
 } from 'lucide-react';
-import { submitKegiatanBaru } from '../services/api';
-
-const KATEGORI_OPTIONS = [
-  'Kaderisasi & Diklat',
-  'Upacara & Kenegaraan',
-  'Sosial Kemasyarakatan',
-  'Pengembangan Diri',
-];
-
-const STATUS_OPTIONS = [
-  'Program Tahunan',
-  'Agenda Nasional',
-  'Pengabdian Rutin',
-  'Pra-Seleksi',
-  'Organisasi',
-  'Program Khusus',
-];
+import { submitKegiatanBaru, updateKegiatanItem } from '../services/api';
 
 // Koleksi preset foto resmi untuk dokumentasi Paskibraka
 const PRESET_FOTO = [
@@ -59,26 +41,56 @@ const PRESET_FOTO = [
   },
 ];
 
-export default function TambahKegiatanModal({ isOpen, onClose, onKegiatanAdded }) {
+export default function TambahKegiatanModal({
+  isOpen,
+  onClose,
+  onKegiatanAdded,
+  initialData = null,
+  onKegiatanUpdated,
+}) {
+  if (!isOpen) return null;
+
+  return (
+    <KegiatanFormModalContent
+      key={initialData?.id ?? 'new'}
+      onClose={onClose}
+      onKegiatanAdded={onKegiatanAdded}
+      initialData={initialData}
+      onKegiatanUpdated={onKegiatanUpdated}
+    />
+  );
+}
+
+function KegiatanFormModalContent({
+  onClose,
+  onKegiatanAdded,
+  initialData,
+  onKegiatanUpdated,
+}) {
+  const isEditMode = Boolean(initialData && initialData.id !== undefined && initialData.id !== null);
+  const initialTags = Array.isArray(initialData?.tags)
+    ? initialData.tags.join(', ')
+    : (initialData?.tags || '');
+
   const [formData, setFormData] = useState({
-    judul: '',
-    kategori: 'Kaderisasi & Diklat',
-    tanggal: '',
-    lokasi: '',
-    status: 'Program Tahunan',
-    ringkasan: '',
-    tags: '',
+    judul: initialData?.judul || '',
+    kategori: initialData?.kategori || '',
+    tanggal: initialData?.tanggal || '',
+    lokasi: initialData?.lokasi || '',
+    status: initialData?.status || '',
+    ringkasan: initialData?.ringkasan || '',
+    tags: initialTags,
   });
 
-  const [foto, setFoto] = useState('');
+  const [foto, setFoto] = useState(initialData?.foto || '');
   const [photoTab, setPhotoTab] = useState('upload'); // 'upload' | 'url' | 'preset'
-  const [urlInput, setUrlInput] = useState('');
+  const [urlInput, setUrlInput] = useState(
+    initialData?.foto && initialData.foto.startsWith('http') ? initialData.foto : ''
+  );
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [isSuccess, setIsSuccess] = useState(false);
   const fileInputRef = useRef(null);
-
-  if (!isOpen) return null;
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -149,43 +161,39 @@ export default function TambahKegiatanModal({ isOpen, onClose, onKegiatanAdded }
     try {
       const payload = {
         ...formData,
+        kategori: formData.kategori.trim() || 'Kaderisasi & Diklat',
+        status: formData.status.trim() || 'Program Tahunan',
         tanggal: formData.tanggal.trim() || 'Sesuai Jadwal',
         lokasi: formData.lokasi.trim() || 'Kabupaten Soppeng',
         ringkasan: formData.ringkasan.trim() || formData.judul.trim(),
-        detail: '',
+        detail: initialData?.detail || '',
         foto: foto || '',
-        foto_placeholder: foto ? 'foto-kegiatan.jpg' : 'kegiatan-diklat-paskibra.jpg',
+        foto_placeholder: foto ? 'foto-kegiatan.jpg' : (initialData?.foto_placeholder || 'kegiatan-diklat-paskibra.jpg'),
         tags: formData.tags ? formData.tags.split(',').map(t => t.trim()).filter(Boolean) : ['PPI', 'Soppeng'],
       };
 
-      const res = await submitKegiatanBaru(payload);
+      const res = isEditMode
+        ? await updateKegiatanItem(initialData.id, payload)
+        : await submitKegiatanBaru(payload);
 
       if (res.success) {
         setIsSuccess(true);
-        if (onKegiatanAdded) {
-          onKegiatanAdded(res.data || {
-            id: res.id,
-            ...payload,
-          });
+        if (isEditMode) {
+          onKegiatanUpdated?.(res.data || { ...initialData, ...payload });
+        } else {
+          onKegiatanAdded?.(res.data || { id: res.id, ...payload });
         }
         setTimeout(() => {
           setIsSuccess(false);
-          setFormData({
-            judul: '',
-            kategori: 'Kaderisasi & Diklat',
-            tanggal: '',
-            lokasi: '',
-            status: 'Program Tahunan',
-            ringkasan: '',
-            tags: '',
-          });
-          setFoto('');
-          setUrlInput('');
           onClose();
         }, 800);
       }
-    } catch (err) {
-      setError('Gagal menyimpan kegiatan ke database');
+    } catch {
+      setError(
+        isEditMode
+          ? 'Gagal memperbarui kegiatan di database'
+          : 'Gagal menyimpan kegiatan ke database'
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -198,16 +206,22 @@ export default function TambahKegiatanModal({ isOpen, onClose, onKegiatanAdded }
         {/* Header Modal */}
         <div className="px-6 py-4 border-b border-white/10 flex items-center justify-between bg-[#191D26]">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-red-600/20 border border-red-500/30 flex items-center justify-center text-red-500 shadow-md">
-              <Camera className="w-5 h-5" />
+            <div className={`w-10 h-10 rounded-xl flex items-center justify-center shadow-md border ${
+              isEditMode
+                ? 'bg-amber-500/20 border-amber-500/30 text-amber-400'
+                : 'bg-red-600/20 border-red-500/30 text-red-500'
+            }`}>
+              {isEditMode ? <Pencil className="w-5 h-5" /> : <Camera className="w-5 h-5" />}
             </div>
             <div>
               <h3 className="text-base sm:text-lg font-bold text-white">
-                Input Agenda Kegiatan & Dokumentasi
+                {isEditMode ? 'Edit Agenda Kegiatan & Dokumentasi' : 'Input Agenda Kegiatan & Dokumentasi'}
               </h3>
               <p className="text-xs text-slate-400 flex items-center gap-1.5">
                 <Database className="w-3.5 h-3.5 text-red-400" />
-                Data dan foto kegiatan akan langsung tampil di halaman publik & database
+                {isEditMode
+                  ? 'Perubahan data dan foto akan langsung tersinkronisasi secara real-time'
+                  : 'Data dan foto kegiatan akan langsung tampil di halaman publik & database'}
               </p>
             </div>
           </div>
@@ -231,7 +245,11 @@ export default function TambahKegiatanModal({ isOpen, onClose, onKegiatanAdded }
           {isSuccess && (
             <div className="p-4 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-bold flex items-center gap-2">
               <CheckCircle2 className="w-5 h-5" />
-              <span>Kegiatan dan dokumentasi foto berhasil disimpan ke database!</span>
+              <span>
+                {isEditMode
+                  ? 'Perubahan kegiatan berhasil disimpan ke database!'
+                  : 'Kegiatan dan dokumentasi foto berhasil disimpan ke database!'}
+              </span>
             </div>
           )}
 
@@ -424,36 +442,28 @@ export default function TambahKegiatanModal({ isOpen, onClose, onKegiatanAdded }
               <label className="text-xs font-bold text-slate-300">
                 Kategori Kegiatan
               </label>
-              <select
+              <input
+                type="text"
                 name="kategori"
+                placeholder="Contoh: Kaderisasi & Diklat"
                 value={formData.kategori}
                 onChange={handleChange}
-                className="w-full bg-[#1B1F2A] border border-white/10 rounded-xl px-3 py-2.5 text-xs sm:text-sm text-white focus:outline-none focus:border-red-500"
-              >
-                {KATEGORI_OPTIONS.map(opt => (
-                  <option key={opt} value={opt} className="bg-[#1B1F2A]">
-                    {opt}
-                  </option>
-                ))}
-              </select>
+                className="w-full bg-[#1B1F2A] border border-white/10 rounded-xl px-4 py-2.5 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-red-500 transition-colors"
+              />
             </div>
 
             <div className="space-y-1.5">
               <label className="text-xs font-bold text-slate-300">
                 Status / Sifat Agenda
               </label>
-              <select
+              <input
+                type="text"
                 name="status"
+                placeholder="Contoh: Program Tahunan"
                 value={formData.status}
                 onChange={handleChange}
-                className="w-full bg-[#1B1F2A] border border-white/10 rounded-xl px-3 py-2.5 text-xs sm:text-sm text-white focus:outline-none focus:border-red-500"
-              >
-                {STATUS_OPTIONS.map(opt => (
-                  <option key={opt} value={opt} className="bg-[#1B1F2A]">
-                    {opt}
-                  </option>
-                ))}
-              </select>
+                className="w-full bg-[#1B1F2A] border border-white/10 rounded-xl px-4 py-2.5 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-red-500 transition-colors"
+              />
             </div>
           </div>
 
@@ -534,10 +544,18 @@ export default function TambahKegiatanModal({ isOpen, onClose, onKegiatanAdded }
             <button
               type="submit"
               disabled={isSubmitting || isSuccess}
-              className="px-6 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs sm:text-sm font-bold flex items-center gap-2 shadow-lg shadow-red-600/30 transition-all disabled:opacity-50 cursor-pointer"
+              className={`px-6 py-2.5 rounded-xl text-white text-xs sm:text-sm font-bold flex items-center gap-2 shadow-lg transition-all disabled:opacity-50 cursor-pointer ${
+                isEditMode
+                  ? 'bg-amber-600 hover:bg-amber-500 shadow-amber-600/30'
+                  : 'bg-red-600 hover:bg-red-500 shadow-red-600/30'
+              }`}
             >
               <Database className="w-4 h-4" />
-              <span>{isSubmitting ? 'Menyimpan...' : 'Simpan ke Database'}</span>
+              <span>
+                {isSubmitting
+                  ? 'Menyimpan...'
+                  : (isEditMode ? 'Simpan Perubahan' : 'Simpan ke Database')}
+              </span>
             </button>
           </div>
         </form>

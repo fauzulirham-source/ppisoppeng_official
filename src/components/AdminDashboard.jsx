@@ -4,6 +4,7 @@ import {
   Calendar,
   MessageSquare,
   Plus,
+  Pencil,
   Trash2,
   Search,
   Filter,
@@ -103,8 +104,8 @@ export default function AdminDashboard({ onNavigateToHome }) {
   const [kegiatanList, setKegiatanList] = useState([]);
   const [loadingKegiatan, setLoadingKegiatan] = useState(false);
   const [searchKegiatan, setSearchKegiatan] = useState('');
-  const [filterKategori, setFilterKategori] = useState('Semua');
   const [isTambahModalOpen, setIsTambahModalOpen] = useState(false);
+  const [editingKegiatan, setEditingKegiatan] = useState(null);
 
   // State Database Anggota
   const [customAnggotaList, setCustomAnggotaList] = useState([]);
@@ -190,17 +191,24 @@ export default function AdminDashboard({ onNavigateToHome }) {
     setPinInput('');
   };
 
-  // Load Data Kegiatan
-  const loadKegiatan = async () => {
-    setLoadingKegiatan(true);
+  // Load Data Kegiatan (gunakan silent = true untuk sinkronisasi latar belakang agar UI tidak berkedip)
+  const loadKegiatan = async (silent = false) => {
+    if (!silent) {
+      setLoadingKegiatan(true);
+    }
     try {
       const res = await fetchKegiatanList(siteData.kegiatan.daftar);
-      setKegiatanList(res.data || []);
-      if (res.isOffline) setIsOffline(true);
+      const nextData = res.data || [];
+      setKegiatanList(prev =>
+        JSON.stringify(prev) === JSON.stringify(nextData) ? prev : nextData
+      );
+      setIsOffline(Boolean(res.isOffline));
     } catch (e) {
       console.error(e);
     } finally {
-      setLoadingKegiatan(false);
+      if (!silent) {
+        setLoadingKegiatan(false);
+      }
     }
   };
 
@@ -291,7 +299,7 @@ export default function AdminDashboard({ onNavigateToHome }) {
   };
 
   useEffect(() => {
-    loadKegiatan();
+    loadKegiatan(false);
     loadPesan();
     loadAnggota();
 
@@ -300,7 +308,7 @@ export default function AdminDashboard({ onNavigateToHome }) {
     };
 
     const handleKegiatanUpdated = () => {
-      loadKegiatan();
+      loadKegiatan(true);
     };
 
     const unsubscribeKegiatan = subscribeToKegiatanSync(handleKegiatanUpdated);
@@ -434,13 +442,13 @@ export default function AdminDashboard({ onNavigateToHome }) {
 
   // Filter Kegiatan
   const filteredKegiatan = kegiatanList.filter(item => {
-    const matchesKategori = filterKategori === 'Semua' || item.kategori === filterKategori;
     const q = searchKegiatan.toLowerCase();
-    const matchesSearch =
+    return (
       (item.judul && item.judul.toLowerCase().includes(q)) ||
+      (item.kategori && item.kategori.toLowerCase().includes(q)) ||
       (item.lokasi && item.lokasi.toLowerCase().includes(q)) ||
-      (item.ringkasan && item.ringkasan.toLowerCase().includes(q));
-    return matchesKategori && matchesSearch;
+      (item.ringkasan && item.ringkasan.toLowerCase().includes(q))
+    );
   });
 
   // Filter Pesan
@@ -693,7 +701,10 @@ export default function AdminDashboard({ onNavigateToHome }) {
                   <span className="hidden sm:inline">Refresh Supabase</span>
                 </button>
                 <button
-                  onClick={() => setIsTambahModalOpen(true)}
+                  onClick={() => {
+                    setEditingKegiatan(null);
+                    setIsTambahModalOpen(true);
+                  }}
                   className="px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs sm:text-sm font-bold flex items-center gap-2 shadow-lg shadow-red-600/30 transition-all cursor-pointer hover:scale-105"
                 >
                   <Plus className="w-4 h-4" />
@@ -735,33 +746,17 @@ export default function AdminDashboard({ onNavigateToHome }) {
         {activeTab === 'kegiatan' && (
           <div className="space-y-6 animate-in fade-in duration-200">
             
-            {/* Filter & Search Bar */}
-            <div className="bg-[#14171F] p-4 rounded-2xl border border-white/10 flex flex-wrap items-center justify-between gap-3">
-              <div className="relative flex-1 min-w-[240px]">
+            {/* Search Bar */}
+            <div className="bg-[#14171F] p-4 rounded-2xl border border-white/10">
+              <div className="relative w-full">
                 <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
-                  placeholder="Cari judul kegiatan, lokasi, atau deskripsi..."
+                  placeholder="Cari judul kegiatan, kategori, lokasi, atau deskripsi..."
                   value={searchKegiatan}
                   onChange={e => setSearchKegiatan(e.target.value)}
                   className="w-full bg-[#1B1F2A] border border-white/10 rounded-xl pl-9 pr-3 py-2 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-red-500"
                 />
-              </div>
-
-              <div className="flex items-center gap-1.5 flex-wrap text-xs">
-                {['Semua', 'Kaderisasi & Diklat', 'Upacara & Kenegaraan', 'Sosial Kemasyarakatan', 'Pengembangan Diri'].map(kategori => (
-                  <button
-                    key={kategori}
-                    onClick={() => setFilterKategori(kategori)}
-                    className={`px-3 py-1.5 rounded-lg font-semibold transition-all cursor-pointer ${
-                      filterKategori === kategori
-                        ? 'bg-red-600 text-white'
-                        : 'bg-white/5 text-slate-400 hover:text-white border border-white/5'
-                    }`}
-                  >
-                    {kategori}
-                  </button>
-                ))}
               </div>
             </div>
 
@@ -773,7 +768,7 @@ export default function AdminDashboard({ onNavigateToHome }) {
               </div>
             ) : filteredKegiatan.length === 0 ? (
               <div className="p-12 text-center bg-[#14171F] rounded-3xl border border-white/10 text-slate-400">
-                <p className="text-sm">Belum ada kegiatan yang sesuai pencarian atau kategori.</p>
+                <p className="text-sm">Belum ada kegiatan yang sesuai pencarian.</p>
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -828,17 +823,31 @@ export default function AdminDashboard({ onNavigateToHome }) {
                       </p>
                     </div>
 
-                    <div className="pt-3 border-t border-white/10 flex items-center justify-between">
+                    <div className="pt-3 border-t border-white/10 flex items-center justify-between gap-2">
                       <span className="text-[11px] text-slate-500 font-mono">
                         ID: #{item.id}
                       </span>
-                      <button
-                        onClick={() => handleDeleteKegiatan(item.id, item.judul)}
-                        className="px-3 py-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 hover:text-red-300 border border-red-500/20 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                        <span>Hapus</span>
-                      </button>
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditingKegiatan(item);
+                            setIsTambahModalOpen(true);
+                          }}
+                          className="px-3 py-1.5 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 hover:text-amber-200 border border-amber-500/25 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+                        >
+                          <Pencil className="w-3.5 h-3.5" />
+                          <span>Edit</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteKegiatan(item.id, item.judul)}
+                          className="px-3 py-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 hover:text-red-300 border border-red-500/20 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                          <span>Hapus</span>
+                        </button>
+                      </div>
                     </div>
                   </div>
                 ))}
@@ -1799,12 +1808,21 @@ export default function AdminDashboard({ onNavigateToHome }) {
 
       </div>
 
-      {/* Modal Tambah Kegiatan */}
+      {/* Modal Tambah / Edit Kegiatan */}
       <TambahKegiatanModal
         isOpen={isTambahModalOpen}
-        onClose={() => setIsTambahModalOpen(false)}
+        initialData={editingKegiatan}
+        onClose={() => {
+          setIsTambahModalOpen(false);
+          setEditingKegiatan(null);
+        }}
         onKegiatanAdded={(newItem) => {
           setKegiatanList(prev => [newItem, ...prev.filter(k => String(k.id) !== String(newItem.id))]);
+        }}
+        onKegiatanUpdated={(updatedItem) => {
+          setKegiatanList(prev =>
+            prev.map(k => (String(k.id) === String(updatedItem.id) ? { ...k, ...updatedItem } : k))
+          );
         }}
       />
 

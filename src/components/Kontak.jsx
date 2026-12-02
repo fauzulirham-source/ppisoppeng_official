@@ -107,70 +107,73 @@ export default function Kontak() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 items-start">
+        {/* Baris 1: Alamat & WhatsApp (Kiri) + Formulir Pesan & Koordinasi (Kanan) */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
           
-          {/* Kolom Kiri: Kartu Informasi Kontak Resmi (5 cols) */}
-          <div className="lg:col-span-5 space-y-5">
+          {/* Kolom Kiri: Alamat Sekretariat & Telepon/WhatsApp (5 cols) */}
+          <div className="lg:col-span-5 flex flex-col gap-5">
             
             {/* Alamat Sekretariat Card */}
-            <div className="p-6 rounded-3xl bg-gradient-to-b from-[#181D26] via-[#141822] to-[#0E1117] border border-white/10 hover:border-emerald-500/40 shadow-xl shadow-slate-950/30 transition-all duration-300 space-y-4 group">
-              <div className="flex items-start justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="w-11 h-11 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shadow-sm group-hover:scale-110 transition-transform">
-                    <MapPin className="w-5 h-5" />
+            <div className="flex-1 p-6 rounded-3xl bg-gradient-to-b from-[#181D26] via-[#141822] to-[#0E1117] border border-white/10 hover:border-emerald-500/40 shadow-xl shadow-slate-950/30 transition-all duration-300 flex flex-col justify-between gap-4 group">
+              <div className="space-y-4">
+                <div className="flex items-start justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="w-11 h-11 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shadow-sm group-hover:scale-110 transition-transform">
+                      <MapPin className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <h3 className="text-sm font-bold text-white group-hover:text-emerald-300 transition-colors">
+                        {k.alamat.label}
+                      </h3>
+                      <p className="text-[11px] text-slate-400 font-mono">Bumi Latemmamala, Kab. Soppeng</p>
+                    </div>
                   </div>
-                  <div>
-                    <h3 className="text-sm font-bold text-white group-hover:text-emerald-300 transition-colors">
-                      {k.alamat.label}
-                    </h3>
-                    <p className="text-[11px] text-slate-400 font-mono">Bumi Latemmamala, Kab. Soppeng</p>
-                  </div>
+
+                  <button
+                    onClick={() => handleCopy(k.alamat.teks, 'alamat')}
+                    className="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-emerald-500/20 text-slate-300 hover:text-white text-xs font-semibold flex items-center gap-1.5 border border-white/10 hover:border-emerald-500/40 transition-all cursor-pointer shadow-xs active:scale-95"
+                    title="Salin Alamat"
+                  >
+                    {copiedField === 'alamat' ? (
+                      <>
+                        <Check className="w-3.5 h-3.5 text-emerald-400" />
+                        <span className="text-emerald-400 font-bold">Tersalin</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-3.5 h-3.5" />
+                        <span>Salin</span>
+                      </>
+                    )}
+                  </button>
                 </div>
 
-                <button
-                  onClick={() => handleCopy(k.alamat.teks, 'alamat')}
-                  className="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-emerald-500/20 text-slate-300 hover:text-white text-xs font-semibold flex items-center gap-1.5 border border-white/10 hover:border-emerald-500/40 transition-all cursor-pointer shadow-xs active:scale-95"
-                  title="Salin Alamat"
-                >
-                  {copiedField === 'alamat' ? (
-                    <>
-                      <Check className="w-3.5 h-3.5 text-emerald-400" />
-                      <span className="text-emerald-400 font-bold">Tersalin</span>
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="w-3.5 h-3.5" />
-                      <span>Salin</span>
-                    </>
-                  )}
-                </button>
-              </div>
+                <div className="text-xs sm:text-sm text-slate-200 leading-relaxed bg-[#0A0D12] p-4 rounded-2xl border border-white/5 space-y-1">
+                  <p className="font-medium text-slate-200">{k.alamat.teks}</p>
+                  <p className="text-[11px] text-slate-400 italic pt-1 border-t border-white/5">
+                    Patokan: {k.alamat.catatanLokasi}
+                  </p>
+                </div>
 
-              <div className="text-xs sm:text-sm text-slate-200 leading-relaxed bg-[#0A0D12] p-4 rounded-2xl border border-white/5 space-y-1">
-                <p className="font-medium text-slate-200">{k.alamat.teks}</p>
-                <p className="text-[11px] text-slate-400 italic pt-1 border-t border-white/5">
-                  Patokan: {k.alamat.catatanLokasi}
-                </p>
-              </div>
-
-              {/* Peta Digital Interaktif dengan Koordinat Presisi */}
-              <div className="relative w-full h-44 rounded-2xl overflow-hidden border border-white/10 shadow-inner group/map">
-                <iframe
-                  title="Peta Lokasi Sekretariat PPI Kabupaten Soppeng"
-                  src={`https://maps.google.com/maps?q=-4.351396852156139,119.88233899384068&z=17&output=embed`}
-                  className="w-full h-full border-0"
-                  loading="lazy"
-                  referrerPolicy="no-referrer-when-downgrade"
-                />
-                <a
-                  href={`https://www.google.com/maps?q=-4.351396852156139,119.88233899384068`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="absolute bottom-2.5 right-2.5 px-3 py-1.5 rounded-xl bg-[#0F1115]/85 hover:bg-[#0F1115] text-white text-[11px] font-bold backdrop-blur-md border border-emerald-500/30 flex items-center gap-1.5 transition-all shadow-lg hover:scale-105 active:scale-95"
-                >
-                  <ExternalLink className="w-3 h-3 text-emerald-400" />
-                  <span>Buka Google Maps</span>
-                </a>
+                {/* Peta Digital Interaktif dengan Koordinat Presisi */}
+                <div className="relative w-full h-48 rounded-2xl overflow-hidden border border-white/10 shadow-inner group/map">
+                  <iframe
+                    title="Peta Lokasi Sekretariat PPI Kabupaten Soppeng"
+                    src={`https://maps.google.com/maps?q=-4.351396852156139,119.88233899384068&z=17&output=embed`}
+                    className="w-full h-full border-0"
+                    loading="lazy"
+                    referrerPolicy="no-referrer-when-downgrade"
+                  />
+                  <a
+                    href={`https://www.google.com/maps?q=-4.351396852156139,119.88233899384068`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="absolute bottom-2.5 right-2.5 px-3 py-1.5 rounded-xl bg-[#0F1115]/85 hover:bg-[#0F1115] text-white text-[11px] font-bold backdrop-blur-md border border-emerald-500/30 flex items-center gap-1.5 transition-all shadow-lg hover:scale-105 active:scale-95"
+                  >
+                    <ExternalLink className="w-3 h-3 text-emerald-400" />
+                    <span>Buka Google Maps</span>
+                  </a>
+                </div>
               </div>
 
               <div className="flex items-center justify-between text-xs pt-1">
@@ -248,8 +251,192 @@ export default function Kontak() {
               </div>
             </div>
 
-            {/* Email Resmi Card */}
-            <div className="p-6 rounded-3xl bg-gradient-to-b from-[#181D26] via-[#141822] to-[#0E1117] border border-white/10 hover:border-amber-500/40 shadow-xl shadow-slate-950/30 transition-all duration-300 space-y-4 group">
+          </div>
+
+          {/* Kolom Kanan: Formulir Pesan & Aspirasi (7 cols) */}
+          <div className="lg:col-span-7 rounded-3xl bg-gradient-to-b from-[#181D26] via-[#141822] to-[#0E1117] p-6 sm:p-9 border border-white/10 shadow-2xl relative overflow-hidden flex flex-col justify-between">
+            {/* Ambient Lighting in Corner */}
+            <div className="absolute top-0 right-0 w-80 h-80 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
+
+            <div className="relative z-10 flex-1 flex flex-col justify-between">
+              <div>
+                <div className="mb-7 space-y-1.5">
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-400 text-xs font-bold uppercase tracking-wider mb-1">
+                    <Send className="w-3.5 h-3.5" />
+                    <span>Kotak Layanan &amp; Koordinasi</span>
+                  </div>
+                  <h3 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
+                    Kirim Pesan &amp; Koordinasi
+                  </h3>
+                  <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
+                    Sampaikan aspirasi, konfirmasi keanggotaan purna, atau penawaran kerja sama kegiatan kepemudaan secara terstruktur.
+                  </p>
+                </div>
+
+                {isSubmitted ? (
+                  /* State Sukses Pengiriman */
+                  <div className="py-12 px-6 text-center space-y-5 animate-fade-in bg-[#0C0F15] rounded-3xl border border-emerald-500/30 shadow-xl">
+                    <div className="w-18 h-18 rounded-3xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 mx-auto flex items-center justify-center shadow-lg">
+                      <CheckCircle2 className="w-9 h-9" />
+                    </div>
+                    <div className="space-y-1">
+                      <h4 className="text-xl font-black text-white">
+                        Pesan Berhasil Tersimpan di Database!
+                      </h4>
+                      <p className="text-xs text-slate-300 max-w-md mx-auto leading-relaxed pt-1">
+                        Terima kasih, <strong>{formData.nama || 'Rekan'}</strong>. Pesan Anda telah tersimpan resmi di sistem pangkalan data sekretariat PPI Kabupaten Soppeng. Anda juga dapat meneruskan salinannya langsung ke WhatsApp narahubung.
+                      </p>
+                    </div>
+
+                    <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-3">
+                      <button
+                        onClick={handleSendToWhatsApp}
+                        className="w-full sm:w-auto px-6 py-3 rounded-full bg-gradient-to-r from-[#0f9a4a] to-emerald-600 hover:from-[#13b558] hover:to-[#0f9a4a] text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-xl shadow-[#0f9a4a]/40 cursor-pointer transition-all hover:scale-105 active:scale-95"
+                      >
+                        <MessageCircle className="w-4 h-4" />
+                        <span>Lanjutkan via WhatsApp Langsung</span>
+                      </button>
+                      <button
+                        onClick={() => {
+                          setIsSubmitted(false);
+                          setFormData({ nama: '', email: '', whatsapp: '', subjek: 'Informasi Umum', pesan: '' });
+                        }}
+                        className="w-full sm:w-auto px-5 py-3 rounded-full bg-white/10 hover:bg-white/20 text-slate-200 hover:text-white text-xs font-semibold cursor-pointer transition-all"
+                      >
+                        Kirim Pesan Baru
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  /* Form Input */
+                  <form onSubmit={handleSubmit} className="space-y-4 text-xs sm:text-sm">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div className="space-y-1.5 text-left">
+                        <label className="text-xs font-bold text-slate-300 flex items-center gap-1.5">
+                          <User className="w-3.5 h-3.5 text-emerald-400" />
+                          <span>Nama Lengkap</span>
+                          <span className="text-[#0f9a4a]">*</span>
+                        </label>
+                        <input
+                          type="text"
+                          required
+                          placeholder="Masukkan nama Anda"
+                          value={formData.nama}
+                          onChange={(e) => setFormData({ ...formData, nama: e.target.value })}
+                          className="w-full px-4 py-3 rounded-2xl bg-[#0A0D12] border border-white/10 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 text-white placeholder-slate-500 focus:outline-none transition-all text-xs sm:text-sm"
+                        />
+                      </div>
+
+                      <div className="space-y-1.5 text-left">
+                        <label className="text-xs font-bold text-slate-300 flex items-center gap-1.5">
+                          <Mail className="w-3.5 h-3.5 text-emerald-400" />
+                          <span>Alamat Email</span>
+                          <span className="text-[#0f9a4a]">*</span>
+                        </label>
+                        <input
+                          type="email"
+                          required
+                          placeholder="email@anda.com"
+                          value={formData.email}
+                          onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                          className="w-full px-4 py-3 rounded-2xl bg-[#0A0D12] border border-white/10 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 text-white placeholder-slate-500 focus:outline-none transition-all text-xs sm:text-sm"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div className="space-y-1.5 text-left">
+                        <label className="text-xs font-bold text-slate-300 flex items-center gap-1.5">
+                          <Phone className="w-3.5 h-3.5 text-emerald-400" />
+                          <span>No. WhatsApp / HP</span>
+                        </label>
+                        <input
+                          type="tel"
+                          placeholder="08xxxxxxxxxx"
+                          value={formData.whatsapp}
+                          onChange={(e) => setFormData({ ...formData, whatsapp: e.target.value })}
+                          className="w-full px-4 py-3 rounded-2xl bg-[#0A0D12] border border-white/10 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 text-white placeholder-slate-500 focus:outline-none transition-all text-xs sm:text-sm"
+                        />
+                      </div>
+
+                      <div className="space-y-1.5 text-left">
+                        <label className="text-xs font-bold text-slate-300 flex items-center gap-1.5">
+                          <Tag className="w-3.5 h-3.5 text-amber-400" />
+                          <span>Kategori / Subjek</span>
+                        </label>
+                        <select
+                          value={formData.subjek}
+                          onChange={(e) => setFormData({ ...formData, subjek: e.target.value })}
+                          className="w-full px-4 py-3 rounded-2xl bg-[#0A0D12] border border-white/10 focus:border-emerald-500 text-white focus:outline-none transition-all text-xs sm:text-sm cursor-pointer"
+                        >
+                          <option value="Informasi Umum" className="bg-[#12151B]">Informasi Umum Organisasi</option>
+                          <option value="Kemitraan Kegiatan" className="bg-[#12151B]">Kerja Sama &amp; Kemitraan</option>
+                          <option value="Pendataan Alumni Purna" className="bg-[#12151B]">Pendataan Alumni Paskibraka</option>
+                          <option value="Seleksi Paskibraka" className="bg-[#12151B]">Pertanyaan Seleksi Paskibraka</option>
+                          <option value="Lainnya" className="bg-[#12151B]">Lain-lain</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <div className="space-y-1.5 text-left">
+                      <div className="flex items-center justify-between">
+                        <label className="text-xs font-bold text-slate-300 flex items-center gap-1.5">
+                          <MessageSquare className="w-3.5 h-3.5 text-emerald-400" />
+                          <span>Isi Pesan / Aspirasi</span>
+                          <span className="text-[#0f9a4a]">*</span>
+                        </label>
+                        <span className="text-[10px] text-slate-500 font-mono">
+                          {formData.pesan.length} / 500 karakter
+                        </span>
+                      </div>
+                      <textarea
+                        required
+                        maxLength={500}
+                        rows={5}
+                        placeholder="Tuliskan pesan, aspirasi, atau keperluan koordinasi Anda untuk Pengurus PPI Kabupaten Soppeng..."
+                        value={formData.pesan}
+                        onChange={(e) => setFormData({ ...formData, pesan: e.target.value })}
+                        className="w-full px-4 py-3 rounded-2xl bg-[#0A0D12] border border-white/10 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 text-white placeholder-slate-500 focus:outline-none transition-all resize-none text-xs sm:text-sm leading-relaxed"
+                      ></textarea>
+                    </div>
+
+                    <div className="pt-2 flex flex-col sm:flex-row items-center justify-between gap-4">
+                      <p className="text-[11px] text-slate-400 flex items-center gap-1.5">
+                        <span className="text-amber-400 font-bold">*</span>
+                        <span>Data kontak resmi PPI Soppeng dapat dihubungi langsung di kolom kiri.</span>
+                      </p>
+                      <button
+                        type="submit"
+                        disabled={isSubmitting}
+                        className="w-full sm:w-auto px-8 py-3.5 rounded-full bg-gradient-to-r from-[#0f9a4a] via-emerald-500 to-[#0c7d3c] hover:from-[#13b558] hover:to-[#0f9a4a] text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-xl shadow-[#0f9a4a]/40 hover:shadow-emerald-500/50 transition-all duration-300 disabled:opacity-50 cursor-pointer hover:scale-105 active:scale-95 shrink-0"
+                      >
+                        <Send className="w-4 h-4" />
+                        <span>{isSubmitting ? 'Mengirim...' : 'Kirim Pesan'}</span>
+                      </button>
+                    </div>
+                  </form>
+                )}
+              </div>
+
+              {/* Catatan Integrasi */}
+              <div className="mt-7 pt-4 border-t border-white/10 flex items-center gap-2 text-xs text-slate-400">
+                <Sparkles className="w-4 h-4 text-amber-400 flex-shrink-0" />
+                <span>
+                  Narahubung aktif melayani konsultasi &amp; koordinasi kepemudaan Kabupaten Soppeng.
+                </span>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+
+        {/* Baris 2: Email Resmi Organisasi (Kiri) + Saluran Media Sosial Resmi (Kanan) Sejajar */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch mt-8">
+
+          {/* Email Resmi Card (5 cols) */}
+          <div className="lg:col-span-5 p-6 rounded-3xl bg-gradient-to-b from-[#181D26] via-[#141822] to-[#0E1117] border border-white/10 hover:border-amber-500/40 shadow-xl shadow-slate-950/30 transition-all duration-300 flex flex-col justify-between gap-4 group">
+            <div className="space-y-4">
               <div className="flex items-start justify-between">
                 <div className="flex items-center gap-3">
                   <div className="w-11 h-11 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 shadow-sm group-hover:scale-110 transition-transform">
@@ -299,246 +486,81 @@ export default function Kontak() {
               </div>
             </div>
 
-            {/* Media Sosial Resmi Tiles */}
-            <div className="p-6 rounded-3xl bg-gradient-to-b from-[#181D26] via-[#141822] to-[#0E1117] border border-white/10 shadow-xl space-y-4">
-              <div className="flex items-center justify-between text-xs font-bold text-slate-300 uppercase tracking-wider">
-                <div className="flex items-center gap-2">
-                  <Share2 className="w-4 h-4 text-emerald-400" />
-                  <span>Saluran Media Sosial Resmi</span>
-                </div>
-                <span className="text-[11px] text-amber-300 font-semibold normal-case">
-                  Kunjungi Kanal &rarr;
-                </span>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {k.sosialMedia.map((sosmed, idx) => {
-                  const platformStyles = {
-                    Instagram: {
-                      gradient: 'from-pink-500/15 via-rose-500/10 to-purple-500/15 border-pink-500/30 text-pink-400 hover:border-pink-500/60 shadow-pink-500/5',
-                      iconBg: 'bg-gradient-to-tr from-amber-500 via-rose-500 to-purple-600 text-white',
-                    },
-                    Facebook: {
-                      gradient: 'from-blue-600/15 to-blue-800/15 border-blue-500/30 text-blue-400 hover:border-blue-500/60 shadow-blue-500/5',
-                      iconBg: 'bg-blue-600 text-white',
-                    },
-                    YouTube: {
-                      gradient: 'from-red-600/15 to-red-800/15 border-red-500/30 text-red-400 hover:border-red-500/60 shadow-red-500/5',
-                      iconBg: 'bg-red-600 text-white',
-                    },
-                    TikTok: {
-                      gradient: 'from-cyan-500/15 to-rose-500/15 border-cyan-500/30 text-cyan-300 hover:border-cyan-500/60 shadow-cyan-500/5',
-                      iconBg: 'bg-black text-white border border-white/20',
-                    },
-                  };
-                  const config = platformStyles[sosmed.platform] || {
-                    gradient: 'from-emerald-500/15 to-teal-500/15 border-emerald-500/30 text-emerald-400',
-                    iconBg: 'bg-emerald-600 text-white',
-                  };
-
-                  return (
-                    <a
-                      key={idx}
-                      href={sosmed.url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className={`p-3.5 rounded-2xl bg-gradient-to-br ${config.gradient} bg-[#0A0D14] hover:bg-[#121622] border flex flex-col justify-between transition-all duration-300 group hover:-translate-y-1 shadow-md hover:shadow-xl`}
-                    >
-                      <div className="flex items-center justify-between mb-2">
-                        <div className="flex items-center gap-2.5">
-                          <div className={`w-8 h-8 rounded-xl ${config.iconBg} flex items-center justify-center shrink-0 shadow-sm group-hover:scale-110 transition-transform`}>
-                            {getSocialIcon(sosmed.platform, 'w-4 h-4')}
-                          </div>
-                          <div>
-                            <span className="text-xs font-black uppercase tracking-wider block">
-                              {sosmed.platform}
-                            </span>
-                            <span className="text-[10px] text-slate-400 block -mt-0.5 font-normal">Kanal Resmi</span>
-                          </div>
-                        </div>
-                        <ExternalLink className="w-3.5 h-3.5 text-slate-400 group-hover:text-white transition-colors" />
-                      </div>
-                      <span className="text-xs text-slate-200 group-hover:text-white font-mono truncate font-semibold pl-1">
-                        {sosmed.handle}
-                      </span>
-                    </a>
-                  );
-                })}
-              </div>
+            <div className="pt-3 border-t border-white/5 flex items-center justify-between text-[11px] text-slate-400">
+              <span className="flex items-center gap-1.5">
+                <Clock className="w-3.5 h-3.5 text-emerald-400" />
+                <span>{k.telepon.jamLayanan}</span>
+              </span>
+              <span className="text-amber-300 font-semibold">Respon Cepat</span>
             </div>
-
           </div>
 
-          {/* Kolom Kanan: Formulir Pesan & Aspirasi (7 cols) */}
-          <div className="lg:col-span-7 rounded-3xl bg-gradient-to-b from-[#181D26] via-[#141822] to-[#0E1117] p-6 sm:p-9 border border-white/10 shadow-2xl relative overflow-hidden">
-            {/* Ambient Lighting in Corner */}
-            <div className="absolute top-0 right-0 w-80 h-80 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
-
-            <div className="mb-7 space-y-1.5 relative z-10">
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-400 text-xs font-bold uppercase tracking-wider mb-1">
-                <Send className="w-3.5 h-3.5" />
-                <span>Kotak Layanan &amp; Koordinasi</span>
+          {/* Media Sosial Resmi Tiles (7 cols) */}
+          <div className="lg:col-span-7 p-6 rounded-3xl bg-gradient-to-b from-[#181D26] via-[#141822] to-[#0E1117] border border-white/10 shadow-xl flex flex-col justify-between gap-4">
+            <div className="flex items-center justify-between text-xs font-bold text-slate-300 uppercase tracking-wider">
+              <div className="flex items-center gap-2">
+                <Share2 className="w-4 h-4 text-emerald-400" />
+                <span>Saluran Media Sosial Resmi</span>
               </div>
-              <h3 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
-                Kirim Pesan &amp; Koordinasi
-              </h3>
-              <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
-                Sampaikan aspirasi, konfirmasi keanggotaan purna, atau penawaran kerja sama kegiatan kepemudaan secara terstruktur.
-              </p>
-            </div>
-
-            {isSubmitted ? (
-              /* State Sukses Pengiriman */
-              <div className="py-12 px-6 text-center space-y-5 animate-fade-in bg-[#0C0F15] rounded-3xl border border-emerald-500/30 shadow-xl relative z-10">
-                <div className="w-18 h-18 rounded-3xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 mx-auto flex items-center justify-center shadow-lg">
-                  <CheckCircle2 className="w-9 h-9" />
-                </div>
-                <div className="space-y-1">
-                  <h4 className="text-xl font-black text-white">
-                    Pesan Berhasil Tersimpan di Database!
-                  </h4>
-                  <p className="text-xs text-slate-300 max-w-md mx-auto leading-relaxed pt-1">
-                    Terima kasih, <strong>{formData.nama || 'Rekan'}</strong>. Pesan Anda telah tersimpan resmi di sistem pangkalan data sekretariat PPI Kabupaten Soppeng. Anda juga dapat meneruskan salinannya langsung ke WhatsApp narahubung.
-                  </p>
-                </div>
-
-                <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-3">
-                  <button
-                    onClick={handleSendToWhatsApp}
-                    className="w-full sm:w-auto px-6 py-3 rounded-full bg-gradient-to-r from-[#0f9a4a] to-emerald-600 hover:from-[#13b558] hover:to-[#0f9a4a] text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-xl shadow-[#0f9a4a]/40 cursor-pointer transition-all hover:scale-105 active:scale-95"
-                  >
-                    <MessageCircle className="w-4 h-4" />
-                    <span>Lanjutkan via WhatsApp Langsung</span>
-                  </button>
-                  <button
-                    onClick={() => {
-                      setIsSubmitted(false);
-                      setFormData({ nama: '', email: '', whatsapp: '', subjek: 'Informasi Umum', pesan: '' });
-                    }}
-                    className="w-full sm:w-auto px-5 py-3 rounded-full bg-white/10 hover:bg-white/20 text-slate-200 hover:text-white text-xs font-semibold cursor-pointer transition-all"
-                  >
-                    Kirim Pesan Baru
-                  </button>
-                </div>
-              </div>
-            ) : (
-              /* Form Input */
-              <form onSubmit={handleSubmit} className="space-y-4 text-xs sm:text-sm relative z-10">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="space-y-1.5 text-left">
-                    <label className="text-xs font-bold text-slate-300 flex items-center gap-1.5">
-                      <User className="w-3.5 h-3.5 text-emerald-400" />
-                      <span>Nama Lengkap</span>
-                      <span className="text-[#0f9a4a]">*</span>
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      placeholder="Masukkan nama Anda"
-                      value={formData.nama}
-                      onChange={(e) => setFormData({ ...formData, nama: e.target.value })}
-                      className="w-full px-4 py-3 rounded-2xl bg-[#0A0D12] border border-white/10 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 text-white placeholder-slate-500 focus:outline-none transition-all text-xs sm:text-sm"
-                    />
-                  </div>
-
-                  <div className="space-y-1.5 text-left">
-                    <label className="text-xs font-bold text-slate-300 flex items-center gap-1.5">
-                      <Mail className="w-3.5 h-3.5 text-emerald-400" />
-                      <span>Alamat Email</span>
-                      <span className="text-[#0f9a4a]">*</span>
-                    </label>
-                    <input
-                      type="email"
-                      required
-                      placeholder="email@anda.com"
-                      value={formData.email}
-                      onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                      className="w-full px-4 py-3 rounded-2xl bg-[#0A0D12] border border-white/10 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 text-white placeholder-slate-500 focus:outline-none transition-all text-xs sm:text-sm"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="space-y-1.5 text-left">
-                    <label className="text-xs font-bold text-slate-300 flex items-center gap-1.5">
-                      <Phone className="w-3.5 h-3.5 text-emerald-400" />
-                      <span>No. WhatsApp / HP</span>
-                    </label>
-                    <input
-                      type="tel"
-                      placeholder="08xxxxxxxxxx"
-                      value={formData.whatsapp}
-                      onChange={(e) => setFormData({ ...formData, whatsapp: e.target.value })}
-                      className="w-full px-4 py-3 rounded-2xl bg-[#0A0D12] border border-white/10 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 text-white placeholder-slate-500 focus:outline-none transition-all text-xs sm:text-sm"
-                    />
-                  </div>
-
-                  <div className="space-y-1.5 text-left">
-                    <label className="text-xs font-bold text-slate-300 flex items-center gap-1.5">
-                      <Tag className="w-3.5 h-3.5 text-amber-400" />
-                      <span>Kategori / Subjek</span>
-                    </label>
-                    <select
-                      value={formData.subjek}
-                      onChange={(e) => setFormData({ ...formData, subjek: e.target.value })}
-                      className="w-full px-4 py-3 rounded-2xl bg-[#0A0D12] border border-white/10 focus:border-emerald-500 text-white focus:outline-none transition-all text-xs sm:text-sm cursor-pointer"
-                    >
-                      <option value="Informasi Umum" className="bg-[#12151B]">Informasi Umum Organisasi</option>
-                      <option value="Kemitraan Kegiatan" className="bg-[#12151B]">Kerja Sama &amp; Kemitraan</option>
-                      <option value="Pendataan Alumni Purna" className="bg-[#12151B]">Pendataan Alumni Paskibraka</option>
-                      <option value="Seleksi Paskibraka" className="bg-[#12151B]">Pertanyaan Seleksi Paskibraka</option>
-                      <option value="Lainnya" className="bg-[#12151B]">Lain-lain</option>
-                    </select>
-                  </div>
-                </div>
-
-                <div className="space-y-1.5 text-left">
-                  <div className="flex items-center justify-between">
-                    <label className="text-xs font-bold text-slate-300 flex items-center gap-1.5">
-                      <MessageSquare className="w-3.5 h-3.5 text-emerald-400" />
-                      <span>Isi Pesan / Aspirasi</span>
-                      <span className="text-[#0f9a4a]">*</span>
-                    </label>
-                    <span className="text-[10px] text-slate-500 font-mono">
-                      {formData.pesan.length} / 500 karakter
-                    </span>
-                  </div>
-                  <textarea
-                    required
-                    maxLength={500}
-                    rows={4}
-                    placeholder="Tuliskan pesan, aspirasi, atau keperluan koordinasi Anda untuk Pengurus PPI Kabupaten Soppeng..."
-                    value={formData.pesan}
-                    onChange={(e) => setFormData({ ...formData, pesan: e.target.value })}
-                    className="w-full px-4 py-3 rounded-2xl bg-[#0A0D12] border border-white/10 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 text-white placeholder-slate-500 focus:outline-none transition-all resize-none text-xs sm:text-sm leading-relaxed"
-                  ></textarea>
-                </div>
-
-                <div className="pt-2 flex flex-col sm:flex-row items-center justify-between gap-4">
-                  <p className="text-[11px] text-slate-400 flex items-center gap-1.5">
-                    <span className="text-amber-400 font-bold">*</span>
-                    <span>Data kontak resmi PPI Soppeng dapat dihubungi langsung di kolom kiri.</span>
-                  </p>
-                  <button
-                    type="submit"
-                    disabled={isSubmitting}
-                    className="w-full sm:w-auto px-8 py-3.5 rounded-full bg-gradient-to-r from-[#0f9a4a] via-emerald-500 to-[#0c7d3c] hover:from-[#13b558] hover:to-[#0f9a4a] text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-xl shadow-[#0f9a4a]/40 hover:shadow-emerald-500/50 transition-all duration-300 disabled:opacity-50 cursor-pointer hover:scale-105 active:scale-95 shrink-0"
-                  >
-                    <Send className="w-4 h-4" />
-                    <span>{isSubmitting ? 'Mengirim...' : 'Kirim Pesan'}</span>
-                  </button>
-                </div>
-              </form>
-            )}
-
-            {/* Catatan Integrasi */}
-            <div className="mt-7 pt-4 border-t border-white/10 flex items-center gap-2 text-xs text-slate-400 relative z-10">
-              <Sparkles className="w-4 h-4 text-amber-400 flex-shrink-0" />
-              <span>
-                Narahubung aktif melayani konsultasi &amp; koordinasi kepemudaan Kabupaten Soppeng.
+              <span className="text-[11px] text-amber-300 font-semibold normal-case">
+                Kunjungi Kanal &rarr;
               </span>
             </div>
 
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 flex-1">
+              {k.sosialMedia.map((sosmed, idx) => {
+                const platformStyles = {
+                  Instagram: {
+                    gradient: 'from-pink-500/15 via-rose-500/10 to-purple-500/15 border-pink-500/30 text-pink-400 hover:border-pink-500/60 shadow-pink-500/5',
+                    iconBg: 'bg-gradient-to-tr from-amber-500 via-rose-500 to-purple-600 text-white',
+                  },
+                  Facebook: {
+                    gradient: 'from-blue-600/15 to-blue-800/15 border-blue-500/30 text-blue-400 hover:border-blue-500/60 shadow-blue-500/5',
+                    iconBg: 'bg-blue-600 text-white',
+                  },
+                  YouTube: {
+                    gradient: 'from-red-600/15 to-red-800/15 border-red-500/30 text-red-400 hover:border-red-500/60 shadow-red-500/5',
+                    iconBg: 'bg-red-600 text-white',
+                  },
+                  TikTok: {
+                    gradient: 'from-cyan-500/15 to-rose-500/15 border-cyan-500/30 text-cyan-300 hover:border-cyan-500/60 shadow-cyan-500/5',
+                    iconBg: 'bg-black text-white border border-white/20',
+                  },
+                };
+                const config = platformStyles[sosmed.platform] || {
+                  gradient: 'from-emerald-500/15 to-teal-500/15 border-emerald-500/30 text-emerald-400',
+                  iconBg: 'bg-emerald-600 text-white',
+                };
+
+                return (
+                  <a
+                    key={idx}
+                    href={sosmed.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className={`p-3.5 rounded-2xl bg-gradient-to-br ${config.gradient} bg-[#0A0D14] hover:bg-[#121622] border flex flex-col justify-between transition-all duration-300 group hover:-translate-y-1 shadow-md hover:shadow-xl`}
+                  >
+                    <div className="flex items-center justify-between mb-2">
+                      <div className="flex items-center gap-2.5">
+                        <div className={`w-8 h-8 rounded-xl ${config.iconBg} flex items-center justify-center shrink-0 shadow-sm group-hover:scale-110 transition-transform`}>
+                          {getSocialIcon(sosmed.platform, 'w-4 h-4')}
+                        </div>
+                        <div>
+                          <span className="text-xs font-black uppercase tracking-wider block">
+                            {sosmed.platform}
+                          </span>
+                          <span className="text-[10px] text-slate-400 block -mt-0.5 font-normal">Kanal Resmi</span>
+                        </div>
+                      </div>
+                      <ExternalLink className="w-3.5 h-3.5 text-slate-400 group-hover:text-white transition-colors" />
+                    </div>
+                    <span className="text-xs text-slate-200 group-hover:text-white font-mono truncate font-semibold pl-1">
+                      {sosmed.handle}
+                    </span>
+                  </a>
+                );
+              })}
+            </div>
           </div>
 
         </div>

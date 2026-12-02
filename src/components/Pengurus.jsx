@@ -23,6 +23,8 @@ import {
   Calendar,
   ArrowRight,
   ShieldCheck,
+  UserCheck,
+  Wallet,
 } from 'lucide-react';
 import PpiLogo from './PpiLogo';
 
@@ -91,6 +93,63 @@ const bphInitials = {
   'bph-6': 'AZ',
   'bph-7': 'MR',
 };
+
+const bphPillars = [
+  {
+    key: 'wakil-ketua',
+    title: 'Jajaran Wakil Ketua',
+    subtitle: 'Koordinasi Internal & Eksternal',
+    icon: UserCheck,
+    ids: ['bph-2', 'bph-3'],
+    ranks: ['Internal', 'Eksternal'],
+    headerBg: 'from-[#121620] via-[#16191F] to-[#1E222B] border-amber-400/40',
+    headerIcon: 'bg-amber-400 text-slate-950 shadow-amber-400/25',
+    headerBadge: 'bg-amber-400/15 text-amber-300 border-amber-400/35',
+    badgeClass: 'bg-amber-50 text-amber-800 border-amber-300/80',
+    avatarClass: 'from-[#121620] via-[#1E222B] to-[#0F1115] text-amber-300 ring-amber-400/35 border border-amber-400/40',
+    topBarClass: 'from-amber-400 via-[#D4AF37] to-[#0f9a4a]',
+    glowClass: 'bg-amber-400/15',
+    hoverBorder: 'hover:border-amber-400/70',
+    nameHover: 'group-hover:text-amber-700',
+    roleText: 'text-amber-700',
+  },
+  {
+    key: 'sekretaris',
+    title: 'Jajaran Kesekretariatan',
+    subtitle: 'Tata Kelola Administrasi & Data',
+    icon: FileText,
+    ids: ['bph-4', 'bph-5'],
+    ranks: ['Utama', 'Wakil'],
+    headerBg: 'from-[#042d17] via-[#0d7b3d] to-[#0f9a4a] border-emerald-400/40',
+    headerIcon: 'bg-white/15 text-amber-300 border border-white/25 shadow-[#042d17]/40',
+    headerBadge: 'bg-white/15 text-white border-white/25',
+    badgeClass: 'bg-emerald-50 text-[#0d7b3d] border-emerald-300/80',
+    avatarClass: 'from-[#0f9a4a] via-[#17af5e] to-[#0d7b3d] text-white ring-[#0f9a4a]/25 border border-emerald-300/40',
+    topBarClass: 'from-[#0f9a4a] via-[#17af5e] to-amber-400',
+    glowClass: 'bg-[#0f9a4a]/15',
+    hoverBorder: 'hover:border-[#0f9a4a]/60',
+    nameHover: 'group-hover:text-[#0f9a4a]',
+    roleText: 'text-[#0f9a4a]',
+  },
+  {
+    key: 'bendahara',
+    title: 'Jajaran Kebendaharaan',
+    subtitle: 'Tata Kelola Keuangan & Anggaran',
+    icon: Wallet,
+    ids: ['bph-6', 'bph-7'],
+    ranks: ['Utama', 'Wakil'],
+    headerBg: 'from-[#0F1115] via-[#16191F] to-[#0e502c] border-[#0f9a4a]/45',
+    headerIcon: 'bg-[#0f9a4a] text-white border border-emerald-400/35 shadow-[#0f9a4a]/30',
+    headerBadge: 'bg-[#0f9a4a]/20 text-emerald-300 border-[#0f9a4a]/40',
+    badgeClass: 'bg-[#0F1115] text-amber-300 border-slate-800',
+    avatarClass: 'from-[#0e502c] via-[#0f9a4a] to-[#121620] text-amber-300 ring-[#0f9a4a]/25 border border-amber-400/30',
+    topBarClass: 'from-[#0F1115] via-[#0f9a4a] to-[#D4AF37]',
+    glowClass: 'bg-[#0f9a4a]/15',
+    hoverBorder: 'hover:border-[#0f9a4a]/60',
+    nameHover: 'group-hover:text-[#0d7b3d]',
+    roleText: 'text-[#0d7b3d]',
+  },
+];
 
 export default function Pengurus() {
   const [activeTab, setActiveTab] = useState('bph'); // 'bph' | 'bidang' | 'pembina' | 'mpo'
@@ -259,60 +318,117 @@ export default function Pengurus() {
                 </div>
               ))}
 
-            {/* Grid 6 Anggota BPH Lainnya */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 pt-2">
-              {p.pengurusHarian
-                .filter((item) => !item.isUtama)
-                .map((bph) => {
-                  const initial = bphInitials[bph.id] || bph.jabatan.slice(0, 2).toUpperCase();
-                  return (
-                    <div
-                      key={bph.id}
-                      className="rounded-3xl p-6 bg-white hover:bg-slate-50/80 border border-slate-200/90 hover:border-[#0f9a4a]/50 shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1 flex flex-col justify-between group"
-                    >
-                      <div className="space-y-4">
-                        {/* Top Bar: Role Badge */}
-                        <div className="flex items-center justify-between">
-                          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#0f9a4a]/10 border border-[#0f9a4a]/25 text-[#0f9a4a] text-xs font-bold">
-                            <Award className="w-3.5 h-3.5" />
-                            <span>{bph.jabatan}</span>
-                          </span>
-                          <span className="text-[10px] font-mono text-slate-400 font-bold bg-slate-100 px-2 py-0.5 rounded-md">
-                            BPH
-                          </span>
+            {/* Konektor Hirarki Desktop di bawah Ketua */}
+            <div className="hidden lg:flex flex-col items-center -my-1 select-none" aria-hidden="true">
+              <div className="w-0.5 h-5 bg-gradient-to-b from-amber-400/80 to-[#0f9a4a]/70" />
+              <div className="w-[67%] h-0.5 bg-gradient-to-r from-amber-400/70 via-[#0f9a4a]/80 to-[#D4AF37]/70 relative flex items-center justify-between">
+                <span className="w-2.5 h-2.5 rounded-full bg-amber-400 ring-4 ring-[#F8FAFC] -ml-1" />
+                <span className="w-2.5 h-2.5 rounded-full bg-[#0f9a4a] ring-4 ring-[#F8FAFC]" />
+                <span className="w-2.5 h-2.5 rounded-full bg-[#0f9a4a] ring-4 ring-[#F8FAFC] -mr-1 border border-amber-400" />
+              </div>
+              <div className="w-[67%] flex items-center justify-between">
+                <div className="w-0.5 h-4 bg-amber-400/70" />
+                <div className="w-0.5 h-4 bg-[#0f9a4a]/70" />
+                <div className="w-0.5 h-4 bg-[#0f9a4a]/70" />
+              </div>
+            </div>
+
+            {/* 3 Pilar Struktur BPH (Wakil Ketua I-II, Sekretaris & Wakil, Bendahara & Wakil) */}
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch pt-1">
+              {bphPillars.map((pillar) => {
+                const PillarIcon = pillar.icon;
+                const members = pillar.ids
+                  .map((id) => p.pengurusHarian.find((item) => item.id === id))
+                  .filter(Boolean);
+
+                return (
+                  <div key={pillar.key} className="flex flex-col gap-4 h-full">
+                    {/* Header Pilar Dark Executive */}
+                    <div className={`rounded-2xl p-4 bg-gradient-to-r ${pillar.headerBg} border shadow-lg flex items-center justify-between gap-3`}>
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 shadow-md ${pillar.headerIcon}`}>
+                          <PillarIcon className="w-5 h-5" />
                         </div>
-
-                        {/* Avatar & Nama */}
-                        <div className="flex items-center gap-3.5 pt-1">
-                          <div className="w-13 h-13 rounded-2xl bg-gradient-to-br from-[#0f9a4a] to-emerald-800 text-white font-black text-sm flex items-center justify-center flex-shrink-0 shadow-md ring-2 ring-emerald-500/20 group-hover:scale-105 transition-transform">
-                            {initial}
-                          </div>
-                          <div className="min-w-0 flex-1">
-                            <h4 className="text-base font-bold text-slate-900 group-hover:text-[#0f9a4a] transition-colors leading-snug line-clamp-1" title={bph.nama}>
-                              {bph.nama}
-                            </h4>
-                            <p className="text-[11px] font-medium text-slate-500 mt-0.5">
-                              {bph.peran}
-                            </p>
-                          </div>
+                        <div className="min-w-0">
+                          <h4 className="text-sm font-black text-white tracking-tight truncate">
+                            {pillar.title}
+                          </h4>
+                          <p className="text-[11px] text-slate-300/90 font-medium truncate">
+                            {pillar.subtitle}
+                          </p>
                         </div>
-
-                        {/* Uraian Tugas */}
-                        <p className="text-xs text-slate-600 leading-relaxed pt-2 border-t border-slate-100 line-clamp-3">
-                          {bph.tugasUtama}
-                        </p>
                       </div>
-
-                      <div className="pt-3 mt-4 border-t border-slate-100 flex items-center justify-between text-[11px] font-mono text-slate-400">
-                        <span>Periode 2026-2031</span>
-                        <span className="text-[#0f9a4a] font-semibold flex items-center gap-1">
-                          <CheckCircle2 className="w-3 h-3" />
-                          SK Resmi
-                        </span>
-                      </div>
+                      <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border flex-shrink-0 ${pillar.headerBadge}`}>
+                        {members.length} BPH
+                      </span>
                     </div>
-                  );
-                })}
+
+                    {/* Kartu Anggota BPH dalam Pilar */}
+                    <div className="flex-1 flex flex-col gap-4">
+                      {members.map((bph, idx) => {
+                        const initial = bphInitials[bph.id] || bph.jabatan.slice(0, 2).toUpperCase();
+                        return (
+                          <div
+                            key={bph.id}
+                            className={`flex-1 rounded-3xl bg-white border border-slate-200/90 ${pillar.hoverBorder} shadow-sm hover:shadow-2xl transition-all duration-300 hover:-translate-y-1.5 flex flex-col justify-between group relative overflow-hidden`}
+                          >
+                            {/* Top Gradient Accent Bar */}
+                            <div className={`h-1.5 w-full bg-gradient-to-r ${pillar.topBarClass}`} />
+                            {/* Ambient Corner Glow */}
+                            <div className={`absolute -top-8 -right-8 w-28 h-28 ${pillar.glowClass} rounded-full blur-2xl opacity-50 group-hover:opacity-90 transition-opacity pointer-events-none`} />
+
+                            <div className="p-5 sm:p-6 space-y-4 flex-1 flex flex-col justify-between relative z-10">
+                              <div className="space-y-4">
+                                {/* Top Row: Jabatan & Peringkat */}
+                                <div className="flex items-center justify-between gap-2">
+                                  <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-bold shadow-2xs ${pillar.badgeClass}`}>
+                                    <Award className="w-3.5 h-3.5" />
+                                    <span>{bph.jabatan}</span>
+                                  </span>
+                                  <span className="text-[10px] font-mono font-bold text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-full border border-slate-200/80">
+                                    {pillar.ranks[idx]}
+                                  </span>
+                                </div>
+
+                                {/* Identitas: Monogram Avatar & Nama Lengkap */}
+                                <div className="flex items-center gap-3.5">
+                                  <div className={`w-14 h-14 rounded-2xl bg-gradient-to-br ${pillar.avatarClass} font-black text-base tracking-wide flex items-center justify-center flex-shrink-0 shadow-lg ring-4 group-hover:scale-105 transition-transform duration-300`}>
+                                    {initial}
+                                  </div>
+                                  <div className="min-w-0 flex-1">
+                                    <h4 className={`text-base font-extrabold text-slate-900 ${pillar.nameHover} transition-colors leading-snug`}>
+                                      {bph.nama}
+                                    </h4>
+                                    <p className={`text-xs font-semibold mt-0.5 ${pillar.roleText}`}>
+                                      {bph.peran}
+                                    </p>
+                                  </div>
+                                </div>
+
+                                {/* Uraian Tugas */}
+                                <div className="p-3.5 rounded-2xl bg-slate-50/90 border border-slate-100">
+                                  <p className="text-xs text-slate-600 leading-relaxed">
+                                    {bph.tugasUtama}
+                                  </p>
+                                </div>
+                              </div>
+
+                              {/* Footer Kartu */}
+                              <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] font-mono text-slate-400">
+                                <span>2026 - 2031</span>
+                                <span className={`${pillar.roleText} font-semibold flex items-center gap-1`}>
+                                  <CheckCircle2 className="w-3.5 h-3.5" />
+                                  SK Resmi
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           </div>
         )}

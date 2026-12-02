@@ -101,7 +101,8 @@ export const siteData = {
 
     // Profil Singkat & Sejarah
     sejarah: {
-      ringkasan: "Purna Paskibraka Indonesia (PPI) Kabupaten Soppeng merupakan wadah berhimpun kekeluargaan putra-putri terbaik daerah Bumi Latemmamala yang telah mengemban tugas mulia mengibarkan Sang Merah Putih.",
+      ringkasan:
+        "Purna Paskibraka Indonesia (PPI) merupakan organisasi kemasyarakatan yang menghimpun para pemuda-pemudi yang telah menunaikan tugas mulia sebagai Pasukan Pengibar Bendera Pusaka (Paskibraka). Berangkat dari semangat persaudaraan dan pengabdian yang lahir sejak pembentukan PPI secara nasional pada 21 Desember 1989, para purna tugas di Kabupaten Soppeng memandang perlunya sebuah wadah resmi untuk menyatukan langkah, menjaga tradisi pembinaan, serta berkontribusi nyata bagi pembangunan daerah.\n\nDi Bumi Latemmamala, kehadiran PPI Kabupaten Soppeng tidak hanya berperan sebagai pendamping teknis dalam proses seleksi dan pemusatan latihan calon anggota Paskibraka setiap tahunnya, tetapi juga menjadi kawah candradimuka bagi lahirnya kader-kader pemimpin muda yang disiplin, berintegritas, dan berjiwa nasionalis.",
       dasarHukum: "Surat Keputusan Pengurus Provinsi PPI Sulawesi Selatan Nomor: SK.006 /PPI.23/IX/2026 (Masa Bakti 2026 - 2031)",
       kedudukan: "Bumi Latemmamala, Kabupaten Soppeng, Sulawesi Selatan",
     },
@@ -177,7 +178,6 @@ export const siteData = {
   kegiatan: {
     tagline: "Program & Agenda",
     title: "Kegiatan Pengabdian & Kaderisasi Kepemudaan",
-    kategoriList: ["Semua", "Kaderisasi & Diklat", "Upacara & Kenegaraan", "Sosial Kemasyarakatan", "Pengembangan Diri"],
     
     daftar: [
       {
@@ -252,7 +252,7 @@ export const siteData = {
   // --- SUSUNAN PENGURUS KABUPATEN (PERIODE 2026 - 2031) ---
   pengurus: {
     tagline: "Struktur Organisasi",
-    title: "Susunan Pengurus Kabupaten",
+    title: "Susunan Kepengurusan",
     periode: "Periode 2026 - 2031",
     nomorSk: "SK.006 /PPI.23/IX/2026",
     tanggalSk: "27 September 2026",
@@ -361,12 +361,13 @@ export const siteData = {
         namaBidang: "Bidang Usaha dan Koperasi",
         kategori: "Bidang-Bidang",
         singkatan: "Usaha & Koperasi",
-        kordinator: "Dwi Eldhelya Enggar Sari, A.Md.Keb.",
+        kordinator: "Abdul Mujib Sawihi, S.H.",
         anggota: [
+          "Dwi Eldhelya Enggar Sari, A.Md.Keb.",
           "Ahmad Fikrul Ridha, S.H.",
           "Muhammad Rafli Ramadansyah",
-          "Adwin Tahar",
           "Muhammad Al Furqan",
+          "Dina Ismah Afiqa",
         ],
         fokusTugas: "Pengembangan usaha mandiri organisasi, pengelolaan merchandise PPI, kemitraan ekonomi, dan inisiatif koperasi purna.",
       },
@@ -407,6 +408,7 @@ export const siteData = {
         anggota: [
           "Andi Pramudya Pasha",
           "Muh Agus Pratama",
+          "Nur Ayu Fakhirah",
           "Angkatan 2025",
           "Angkatan 2026",
         ],
@@ -420,10 +422,10 @@ export const siteData = {
         kordinator: "Muhammad Aprilyansah Pratama Rusli, S.Pd.",
         anggota: [
           "Muh. Ikhsan",
-          "Arika Zhara",
+          "Arika Zahra",
           "Alfiah Nurul Amalia",
           "Besse Fauziah Salsabila",
-          "Muh. Rifqi Aulia",
+          "Muh. Rifqi Auliyah",
         ],
         fokusTugas: "Dukungan operasional sekretariat, inventaris perlengkapan, dokumentasi kegiatan kepengurusan, dan ketertiban tata persuratan.",
       },
@@ -436,7 +438,7 @@ export const siteData = {
         anggota: [
           "Andi Muhammad Iqbal",
           "Muhammad Nurfajrie, S.H.",
-          "Azzahra Dwi NurMaulana, S.Psi.",
+          "Azzahra Dwi Nurmaulina, S.Psi.",
           "M. Alimyallah Suwardi",
           "Muh. Idil Febriansyah",
         ],

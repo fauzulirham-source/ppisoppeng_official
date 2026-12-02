@@ -156,6 +156,41 @@ const server = http.createServer(async (req, res) => {
       });
     }
 
+    // PATCH /api/kegiatan/:id - Perbarui kegiatan
+    if (pathname.startsWith('/api/kegiatan/') && (method === 'PATCH' || method === 'PUT')) {
+      const id = pathname.split('/')[3];
+      const numericId = parseInt(String(id).replace(/\D/g, ''), 10);
+      const body = await parseJsonBody(req);
+      const { kategori, judul, tanggal, lokasi, status, ringkasan, detail, foto, foto_placeholder, tags } = body;
+
+      if (!judul || !kategori) {
+        return sendJson(res, 400, { success: false, message: 'Judul dan kategori wajib diisi!' });
+      }
+
+      const stmt = db.prepare(`
+        UPDATE kegiatan
+        SET kategori = ?, judul = ?, tanggal = ?, lokasi = ?, status = ?, ringkasan = ?, detail = ?, foto = ?, foto_placeholder = ?, tags = ?
+        WHERE id = ? OR id = ?
+      `);
+
+      stmt.run(
+        kategori,
+        judul,
+        tanggal || 'Sesuai Jadwal',
+        lokasi || 'Kabupaten Soppeng',
+        status || 'Program Tahunan',
+        ringkasan || judul,
+        detail || '',
+        foto || '',
+        foto_placeholder || 'kegiatan-diklat-paskibra.jpg',
+        tags || '',
+        id,
+        isNaN(numericId) ? -1 : numericId
+      );
+
+      return sendJson(res, 200, { success: true, message: 'Kegiatan berhasil diperbarui!' });
+    }
+
     // DELETE /api/kegiatan/:id - Hapus kegiatan
     if (pathname.startsWith('/api/kegiatan/') && method === 'DELETE') {
       const id = pathname.split('/')[3];

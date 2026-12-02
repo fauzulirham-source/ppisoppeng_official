@@ -4,12 +4,8 @@ import {
   ShieldCheck,
   Target,
   Compass,
-  FileText,
-  Users,
-  Award,
   ChevronDown,
   Quote,
-  Sparkles,
   BookOpen,
   Calendar,
   Building2,
@@ -17,7 +13,6 @@ import {
 import VerifikasiKeanggotaan from './VerifikasiKeanggotaan';
 
 export default function Tentang() {
-  const [activeTab, setActiveTab] = useState('visimisi');
   const [isSejarahExpanded, setIsSejarahExpanded] = useState(true);
 
   const t = siteData.tentang;
@@ -45,50 +40,52 @@ export default function Tentang() {
           </p>
         </div>
 
-        {/* Baris Utama: Sambutan Ketua (Kiri) & Visi Misi (Kanan) */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start mb-16">
+        {/* Baris Utama: Catatan Pengurus (Kiri) & Visi Organisasi (Kanan) Sejajar */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch mb-8">
           
-          {/* Kolom Kiri: Sambutan Ketua Pengurus */}
-          <div className="lg:col-span-5 bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-xl shadow-slate-200/50 relative overflow-hidden">
-            {/* Top accent badge */}
-            <div className="flex items-center justify-between pb-4 border-b border-slate-100 mb-6">
-              <span className="text-xs font-bold text-[#0f9a4a] uppercase tracking-wider flex items-center gap-1.5">
-                <Quote className="w-4 h-4" />
-                Catatan Pengurus
-              </span>
-              <span className="text-[11px] font-semibold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg">
-                {t.sambutan.periode}
-              </span>
-            </div>
-
-            {/* Profile Avatar Foto Ketua */}
-            <div className="flex items-center gap-4 mb-5">
-              <div className="w-16 h-18 rounded-2xl bg-gradient-to-br from-[#0f9a4a] to-emerald-800 p-0.5 border-2 border-amber-400 shadow-md relative overflow-hidden flex-shrink-0">
-                <img
-                  src={t.sambutan.fotoPlaceholder || '/images/ketua-ppi.png'}
-                  alt={t.sambutan.nama}
-                  className="w-full h-full object-cover object-top rounded-[13px]"
-                />
-              </div>
-              <div className="space-y-0.5">
-                <h4 className="text-base font-bold text-slate-900 leading-snug">
-                  {t.sambutan.nama}
-                </h4>
-                <p className="text-xs font-semibold text-[#0f9a4a]">{t.sambutan.jabatan}</p>
-                <p className="text-[11px] text-slate-500 font-mono">
+          {/* Kolom Kiri: Catatan Pengurus */}
+          <div className="lg:col-span-6 bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-xl shadow-slate-200/50 relative overflow-hidden flex flex-col justify-between">
+            <div>
+              {/* Top accent badge */}
+              <div className="flex items-center justify-between pb-4 border-b border-slate-100 mb-6">
+                <span className="text-xs font-bold text-[#0f9a4a] uppercase tracking-wider flex items-center gap-1.5">
+                  <Quote className="w-4 h-4" />
+                  Catatan Pengurus
+                </span>
+                <span className="text-[11px] font-semibold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg">
                   {t.sambutan.periode}
+                </span>
+              </div>
+
+              {/* Profile Avatar Foto Ketua */}
+              <div className="flex items-center gap-4 mb-5">
+                <div className="w-16 h-18 rounded-2xl bg-gradient-to-br from-[#0f9a4a] to-emerald-800 p-0.5 border-2 border-amber-400 shadow-md relative overflow-hidden flex-shrink-0">
+                  <img
+                    src={t.sambutan.fotoPlaceholder || '/images/ketua-ppi.png'}
+                    alt={t.sambutan.nama}
+                    className="w-full h-full object-cover object-top rounded-[13px]"
+                  />
+                </div>
+                <div className="space-y-0.5">
+                  <h4 className="text-base font-bold text-slate-900 leading-snug">
+                    {t.sambutan.nama}
+                  </h4>
+                  <p className="text-xs font-semibold text-[#0f9a4a]">{t.sambutan.jabatan}</p>
+                  <p className="text-[11px] text-slate-500 font-mono">
+                    {t.sambutan.periode}
+                  </p>
+                </div>
+              </div>
+
+              {/* Isi Pesan Sambutan */}
+              <div className="relative">
+                <p className="text-sm text-slate-700 leading-relaxed italic bg-slate-50/80 p-5 rounded-2xl border border-slate-100">
+                  "{t.sambutan.pesan}"
                 </p>
               </div>
             </div>
 
-            {/* Isi Pesan Sambutan */}
-            <div className="relative">
-              <p className="text-sm text-slate-700 leading-relaxed italic bg-slate-50/80 p-5 rounded-2xl border border-slate-100">
-                "{t.sambutan.pesan}"
-              </p>
-            </div>
-
-            <div className="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+            <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
               <span className="flex items-center gap-1">
                 <Building2 className="w-3.5 h-3.5 text-slate-400" />
                 Sekretariat Kab. Soppeng
@@ -97,66 +94,75 @@ export default function Tentang() {
             </div>
           </div>
 
-          {/* Kolom Kanan: Visi & Misi */}
-          <div className="lg:col-span-7 space-y-6">
-            
-            {/* Kartu Visi */}
-            <div className="bg-gradient-to-br from-[#0F1115] via-[#161920] to-[#1E222B] text-white rounded-3xl p-6 sm:p-8 border border-slate-800 shadow-xl relative overflow-hidden">
-              <div className="absolute top-0 right-0 w-48 h-48 bg-[#0f9a4a]/10 rounded-full blur-2xl pointer-events-none" />
-              
-              <div className="flex items-center gap-2.5 mb-3">
-                <div className="w-9 h-9 rounded-xl bg-[#0f9a4a]/20 border border-[#0f9a4a]/40 flex items-center justify-center text-[#0f9a4a]">
-                  <Target className="w-5 h-5" />
-                </div>
-                <div>
-                  <h3 className="text-lg font-bold tracking-tight text-white">Visi Organisasi</h3>
-                  <p className="text-[11px] text-slate-400 uppercase tracking-widest font-semibold">Arah & Cita-Cita PPI Soppeng</p>
+          {/* Kolom Kanan: Kartu Visi */}
+          <div className="lg:col-span-6 bg-gradient-to-br from-[#0F1115] via-[#161920] to-[#1E222B] text-white rounded-3xl p-6 sm:p-8 border border-slate-800 shadow-xl relative overflow-hidden flex flex-col justify-between">
+            <div className="absolute top-0 right-0 w-48 h-48 bg-[#0f9a4a]/10 rounded-full blur-2xl pointer-events-none" />
+
+            <div className="relative z-10 flex-1 flex flex-col">
+              <div className="flex items-center justify-between gap-2.5 pb-4 border-b border-white/10 mb-6">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-9 h-9 rounded-xl bg-[#0f9a4a]/20 border border-[#0f9a4a]/40 flex items-center justify-center text-[#0f9a4a]">
+                    <Target className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h3 className="text-lg font-bold tracking-tight text-white">Visi Organisasi</h3>
+                    <p className="text-[11px] text-slate-400 uppercase tracking-widest font-semibold">Arah & Cita-Cita PPI Soppeng</p>
+                  </div>
                 </div>
               </div>
 
-              <div className="p-4 rounded-2xl bg-white/5 border border-white/10 mt-3">
+              <div className="flex-1 flex items-center p-5 sm:p-6 rounded-2xl bg-white/5 border border-white/10">
                 <p className="text-sm sm:text-base text-slate-200 leading-relaxed font-medium">
                   {t.visi}
                 </p>
               </div>
             </div>
 
-            {/* Kartu Misi */}
-            <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-xl shadow-slate-200/40">
-              <div className="flex items-center gap-2.5 mb-4">
-                <div className="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-600">
-                  <ShieldCheck className="w-5 h-5" />
-                </div>
-                <div>
-                  <h3 className="text-lg font-bold tracking-tight text-slate-900">Misi Organisasi</h3>
-                  <p className="text-[11px] text-slate-500 uppercase tracking-widest font-semibold">Langkah Strategis Pengabdian</p>
-                </div>
-              </div>
-
-              <div className="space-y-3">
-                {t.misi.map((misiItem, idx) => (
-                  <div
-                    key={idx}
-                    className="flex items-start gap-3 p-3.5 rounded-2xl bg-slate-50 hover:bg-emerald-50/40 border border-slate-100 transition-colors"
-                  >
-                    <div className="w-6 h-6 rounded-lg bg-[#0f9a4a] text-white flex items-center justify-center text-xs font-bold flex-shrink-0 mt-0.5 shadow-xs">
-                      {idx + 1}
-                    </div>
-                    <div className="text-xs sm:text-sm text-slate-700 leading-snug">
-                      {typeof misiItem === 'object' && misiItem !== null ? (
-                        <>
-                          <h4 className="font-bold text-slate-900 mb-0.5">{misiItem.judul}</h4>
-                          <p className="text-slate-600 leading-relaxed">{misiItem.deskripsi}</p>
-                        </>
-                      ) : (
-                        <p>{misiItem}</p>
-                      )}
-                    </div>
-                  </div>
-                ))}
-              </div>
+            <div className="relative z-10 mt-6 pt-4 border-t border-white/10 flex items-center justify-between text-xs text-slate-400">
+              <span>Nilai Utama</span>
+              <span className="font-semibold text-emerald-400">Solid • Berintegritas • Berprestasi</span>
             </div>
+          </div>
+        </div>
 
+        {/* Baris Misi Organisasi: Lebar Penuh dengan Grid Rapi */}
+        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-xl shadow-slate-200/40 mb-16">
+          <div className="flex items-center gap-2.5 mb-6">
+            <div className="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-600">
+              <ShieldCheck className="w-5 h-5" />
+            </div>
+            <div>
+              <h3 className="text-lg font-bold tracking-tight text-slate-900">Misi Organisasi</h3>
+              <p className="text-[11px] text-slate-500 uppercase tracking-widest font-semibold">Langkah Strategis Pengabdian</p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {t.misi.map((misiItem, idx) => {
+              const isLastOddItem = t.misi.length % 2 === 1 && idx === t.misi.length - 1;
+              return (
+                <div
+                  key={idx}
+                  className={`flex items-start gap-3 p-4 rounded-2xl bg-slate-50 hover:bg-emerald-50/40 border border-slate-100 transition-colors ${
+                    isLastOddItem ? 'md:col-span-2' : ''
+                  }`}
+                >
+                  <div className="w-6 h-6 rounded-lg bg-[#0f9a4a] text-white flex items-center justify-center text-xs font-bold flex-shrink-0 mt-0.5 shadow-xs">
+                    {idx + 1}
+                  </div>
+                  <div className="text-xs sm:text-sm text-slate-700 leading-snug">
+                    {typeof misiItem === 'object' && misiItem !== null ? (
+                      <>
+                        <h4 className="font-bold text-slate-900 mb-0.5">{misiItem.judul}</h4>
+                        <p className="text-slate-600 leading-relaxed">{misiItem.deskripsi}</p>
+                      </>
+                    ) : (
+                      <p>{misiItem}</p>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
 
@@ -191,14 +197,18 @@ export default function Tentang() {
 
           {isSejarahExpanded && (
             <div className="pt-6 space-y-6 text-sm">
-              <div className="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-100 space-y-2">
+              <div className="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-100 space-y-2.5">
                 <div className="flex items-center gap-2 text-xs font-bold text-[#0f9a4a] uppercase tracking-wider">
                   <Calendar className="w-4 h-4" />
                   <span>Sejarah Perjalanan Organisasi</span>
                 </div>
-                <p className="text-slate-700 leading-relaxed text-xs sm:text-sm">
-                  {t.sejarah.ringkasan}
-                </p>
+                <div className="space-y-3">
+                  {t.sejarah.ringkasan.split('\n\n').map((paragraf, idx) => (
+                    <p key={idx} className="text-slate-700 leading-relaxed text-xs sm:text-sm">
+                      {paragraf}
+                    </p>
+                  ))}
+                </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

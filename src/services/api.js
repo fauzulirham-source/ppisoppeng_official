@@ -307,10 +307,12 @@ export function subscribeToKegiatanSync(callback) {
     }
   }
 
-  // 2. Interval background sync berkala (2.5 detik) untuk menjamin 100% konsistensi lintas perangkat
+  // 2. Interval background sync berkala (hanya saat tab aktif) untuk menjamin konsistensi lintas perangkat
   const timer = setInterval(() => {
-    callback({ action: 'interval-sync' });
-  }, 2500);
+    if (!document.hidden) {
+      callback({ action: 'interval-sync' });
+    }
+  }, 5000);
 
   return () => {
     window.removeEventListener('kegiatan-updated', handleCustom);
@@ -395,6 +397,21 @@ export async function fetchKegiatanList(defaultItems = []) {
   return { data: activeItems, isOffline: true, source: 'local' };
 }
 
+function buildKegiatanDbPayload(data) {
+  return {
+    kategori: data.kategori || 'Kaderisasi & Diklat',
+    judul: data.judul,
+    tanggal: data.tanggal,
+    lokasi: data.lokasi,
+    status: data.status || 'Terlaksana',
+    ringkasan: data.ringkasan || data.judul,
+    detail: data.detail || '',
+    foto: data.foto || '',
+    foto_placeholder: data.foto_placeholder || 'kegiatan-diklat-paskibra.jpg',
+    tags: Array.isArray(data.tags) ? data.tags.join(', ') : (data.tags || ''),
+  };
+}
+
 export async function submitKegiatanBaru(data) {
   const tempId = 'keg-' + Date.now();
   let finalItem = {
@@ -409,18 +426,7 @@ export async function submitKegiatanBaru(data) {
   // 1. Simpan langsung ke Supabase Cloud
   if (supabase) {
     try {
-      const dbPayload = {
-        kategori: data.kategori || 'Kaderisasi & Diklat',
-        judul: data.judul,
-        tanggal: data.tanggal,
-        lokasi: data.lokasi,
-        status: data.status || 'Terlaksana',
-        ringkasan: data.ringkasan || data.judul,
-        detail: data.detail || '',
-        foto: data.foto || '',
-        foto_placeholder: data.foto_placeholder || 'kegiatan-diklat-paskibra.jpg',
-        tags: Array.isArray(data.tags) ? data.tags.join(', ') : (data.tags || ''),
-      };
+      const dbPayload = buildKegiatanDbPayload(data);
 
       const { data: inserted, error } = await supabase
         .from('kegiatan')
@@ -469,6 +475,70 @@ export async function submitKegiatanBaru(data) {
     data: finalItem,
     isOffline: !savedToSupabase,
     source: savedToSupabase ? 'supabase' : 'local',
+  };
+}
+
+export async function updateKegiatanItem(id, data) {
+  const strId = String(id);
+  const dbPayload = buildKegiatanDbPayload(data);
+  let finalItem = {
+    ...data,
+    id,
+    tags: dbPayload.tags,
+  };
+
+  const supabase = getSupabase();
+  let updatedInSupabase = false;
+
+  // 1. Perbarui langsung di Supabase Cloud
+  if (supabase) {
+    try {
+      const targetId = /^\d+$/.test(strId) ? Number(strId) : id;
+      const { data: updated, error } = await supabase
+        .from('kegiatan')
+        .update(dbPayload)
+        .eq('id', targetId)
+        .select()
+        .single();
+
+      if (!error && updated) {
+        finalItem = updated;
+        updatedInSupabase = true;
+      } else if (error) {
+        console.error('Supabase update error:', error.message);
+      }
+    } catch (e) {
+      console.error('Gagal memperbarui kegiatan di Supabase:', e);
+    }
+  }
+
+  // 2. Perbarui di SQLite server lokal jika Supabase tidak aktif/gagal
+  if (!updatedInSupabase) {
+    try {
+      await fetch(`${API_BASE}/kegiatan/${encodeURIComponent(strId)}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(dbPayload),
+      });
+    } catch (err) {}
+  }
+
+  // 3. Update local cache
+  const currentList = getStoredKegiatan();
+  const exists = currentList.some(item => String(item.id) === strId);
+  const updatedList = exists
+    ? currentList.map(item => (String(item.id) === strId ? { ...item, ...finalItem } : item))
+    : [finalItem, ...currentList];
+  setLocalData(STORAGE_KEYS.KEGIATAN, updatedList);
+
+  // 4. Siarkan perubahan secara real-time ke seluruh tab dan perangkat
+  notifyKegiatanUpdated({ action: 'update', ...finalItem });
+  return {
+    success: true,
+    id: finalItem.id,
+    data: finalItem,
+    isOffline: !updatedInSupabase,
+    source: updatedInSupabase ? 'supabase' : 'local',
   };
 }
 

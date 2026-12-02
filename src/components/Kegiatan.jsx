@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect } from 'react';
 import { siteData } from '../data/siteData';
 import PhotoPlaceholder from './PhotoPlaceholder';
 import TambahKegiatanModal from './TambahKegiatanModal';
@@ -47,7 +47,6 @@ function normalizeKegiatan(item) {
 }
 
 export default function Kegiatan() {
-  const [selectedCategory, setSelectedCategory] = useState('Semua');
   const [activeModalKegiatan, setActiveModalKegiatan] = useState(null);
   const [isTambahModalOpen, setIsTambahModalOpen] = useState(false);
   const [kegiatanList, setKegiatanList] = useState(
@@ -79,22 +78,6 @@ export default function Kegiatan() {
     };
   }, []);
 
-  // Kategori Dinamis: gabungan kategori default + kategori baru yang di-upload
-  const kategoriList = useMemo(() => {
-    const list = [...k.kategoriList];
-    kegiatanList.forEach(item => {
-      if (item.kategori && !list.includes(item.kategori)) {
-        list.push(item.kategori);
-      }
-    });
-    return list;
-  }, [k.kategoriList, kegiatanList]);
-
-  const filteredKegiatan =
-    selectedCategory === 'Semua'
-      ? kegiatanList
-      : kegiatanList.filter((item) => item.kategori === selectedCategory);
-
   return (
     <section id="kegiatan" className="py-20 md:py-28 bg-[#0F1115] text-white relative overflow-hidden">
       {/* Decorative Glow Background */}
@@ -114,39 +97,22 @@ export default function Kegiatan() {
           </h2>
           <div className="w-16 h-1 bg-red-600 mx-auto rounded-full mt-2" />
           <p className="text-slate-400 text-sm sm:text-base leading-relaxed pt-2">
-            Rangkaian agenda pengkaderan, keprotokolan upacara kemerdekaan, bakti sosial, serta pembinaan kompetensi generasi muda purna paskibraka di Kabupaten Soppeng.
+            Jejak langkah pengabdian, kaderisasi, dan kontribusi nyata Purna Paskibraka Indonesia dalam membangun karakter generasi muda di Bumi Latemmamala.
           </p>
         </div>
 
-        {/* Category Filter Pills */}
-        <div className="flex items-center justify-center flex-wrap gap-2 mb-12">
-          {kategoriList.map((kat) => (
-            <button
-              key={kat}
-              onClick={() => setSelectedCategory(kat)}
-              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 cursor-pointer ${
-                selectedCategory === kat
-                  ? 'bg-red-600 text-white shadow-lg shadow-red-600/40 scale-105'
-                  : 'bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10'
-              }`}
-            >
-              {kat}
-            </button>
-          ))}
-        </div>
-
         {/* Grid Kartu Kegiatan */}
-        {filteredKegiatan.length === 0 ? (
+        {kegiatanList.length === 0 ? (
           <div className="py-16 px-6 text-center bg-[#161920]/80 rounded-3xl border border-white/10 space-y-3 max-w-lg mx-auto">
             <Clock className="w-10 h-10 text-slate-500 mx-auto" />
             <h4 className="text-base font-bold text-slate-200">Belum Ada Agenda Kegiatan</h4>
             <p className="text-xs text-slate-400 leading-relaxed">
-              Saat ini belum ada kegiatan pada kategori ini. Setiap agenda kegiatan yang diupload melalui dashboard admin akan otomatis tampil di sini secara real-time.
+              Saat ini belum ada kegiatan yang terdaftar. Setiap agenda kegiatan yang diupload melalui dashboard admin akan otomatis tampil di sini secara real-time.
             </p>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-            {filteredKegiatan.map((item) => (
+            {kegiatanList.map((item) => (
               <div
                 key={item.id}
                 className="group bg-[#161920] rounded-3xl border border-white/10 hover:border-red-500/40 transition-all duration-300 overflow-hidden flex flex-col justify-between shadow-xl"
